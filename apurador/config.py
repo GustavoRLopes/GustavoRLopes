@@ -160,6 +160,10 @@ COLUMN_ALIASES: dict[str, str] = {
     "Divida liquida/EBITDA estimado": "div_liq_ebitda",
     "dívida líquida/ebitda estimado": "div_liq_ebitda",
     "divida liquida/ebitda estimado": "div_liq_ebitda",
+    "Dívida líquida/EBITDA": "div_liq_ebitda",
+    "Divida liquida/EBITDA": "div_liq_ebitda",
+    "dívida líquida/ebitda": "div_liq_ebitda",
+    "divida liquida/ebitda": "div_liq_ebitda",
     "Dív. Líq./EBITDA": "div_liq_ebitda",
     "Div. Liq./EBITDA": "div_liq_ebitda",
     "div_liq_ebitda": "div_liq_ebitda",
@@ -197,6 +201,10 @@ COLUMN_ALIASES: dict[str, str] = {
     "payout ratio": "payout",
 
     # dpa
+    "Dividendo por ação bruto projetado": "dpa",
+    "Dividendo por acao bruto projetado": "dpa",
+    "dividendo por ação bruto projetado": "dpa",
+    "dividendo por acao bruto projetado": "dpa",
     "Dividendo por ação bruto": "dpa",
     "Dividendo por acao bruto": "dpa",
     "dividendo por ação bruto": "dpa",

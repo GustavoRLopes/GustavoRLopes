@@ -124,7 +124,7 @@ def cmd_analisar(args: argparse.Namespace) -> None:
 
     # 7. Salvar snapshot (se solicitado)
     if args.salvar_snapshot:
-        date_str = datetime.now().strftime("%Y-%m")
+        date_str = args.data if args.data else datetime.now().strftime("%Y-%m")
         path = save_snapshot(
             scores_df, date_str, args.arquivo, args.snapshot_dir,
         )
@@ -269,6 +269,11 @@ def main() -> None:
         "--snapshot-dir",
         default="snapshots",
         help="Diretorio dos snapshots (padrao: snapshots/)",
+    )
+    p_analisar.add_argument(
+        "--data",
+        default=None,
+        help="Data do snapshot no formato YYYY-MM (padrao: mes atual)",
     )
     p_analisar.set_defaults(func=cmd_analisar)
 

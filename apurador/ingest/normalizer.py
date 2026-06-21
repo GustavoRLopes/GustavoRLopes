@@ -14,7 +14,7 @@ except ImportError:  # pragma: no cover
         nfkd = unicodedata.normalize("NFKD", text)
         return "".join(c for c in nfkd if not unicodedata.combining(c))
 
-from apurador.config import COLUMN_ALIASES
+from apurador.config import COLUMN_ALIASES, PERCENTAGE_FIELDS
 
 logger = logging.getLogger(__name__)
 
@@ -194,9 +194,12 @@ def normalize_values(df: pd.DataFrame) -> pd.DataFrame:
     for col in df.columns:
         series = df[col]
 
-        # Skip columns that are already numeric
         if pd.api.types.is_numeric_dtype(series):
             df[col] = series.astype("float64")
+            if col in PERCENTAGE_FIELDS:
+                non_null = df[col].dropna()
+                if not non_null.empty and non_null.abs().max() <= 1.5:
+                    df[col] = df[col] * 100
             continue
 
         if not pd.api.types.is_string_dtype(series) and series.dtype != object:

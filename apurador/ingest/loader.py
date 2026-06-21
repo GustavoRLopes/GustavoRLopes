@@ -153,6 +153,17 @@ def load_file(file_path: str) -> pd.DataFrame:
 # ---- private helpers --------------------------------------------------------
 
 
+def _find_header_row(path: Path, sheet: str) -> int:
+    """Detect the header row by looking for known column names."""
+    known_headers = {"empresa", "código", "codigo", "ticker", "ação", "acao", "atuação", "atuacao"}
+    df_preview = pd.read_excel(path, sheet_name=sheet, header=None, nrows=10, engine="openpyxl")
+    for idx, row in df_preview.iterrows():
+        values = [str(v).strip().lower() for v in row if v is not None and str(v).strip()]
+        if any(v in known_headers for v in values):
+            return int(idx)
+    return 0
+
+
 def _load_excel(path: Path) -> pd.DataFrame:
     """Load an Excel workbook, preferring the 'Dados' sheet."""
     xls = pd.ExcelFile(path, engine="openpyxl")
@@ -169,7 +180,10 @@ def _load_excel(path: Path) -> pd.DataFrame:
             path.name,
         )
 
-    df = pd.read_excel(xls, sheet_name=sheet, dtype=str)
+    header_row = _find_header_row(path, sheet)
+    logger.info("Detected header at row %d", header_row)
+
+    df = pd.read_excel(xls, sheet_name=sheet, header=header_row)
     return df
 
 
