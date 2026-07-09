@@ -1,0 +1,902 @@
+<title>Apurador de Carteira — Junho 2026</title>
+
+<style>
+:root{
+  --paper:#F3F5F2; --surface:#FBFCFA; --surface-2:#EEF1EC;
+  --ink:#121A16; --muted:#5B665F; --faint:#8A948D;
+  --line:#DDE3DC;
+  --brand:#0B6E4F; --brand-soft:#0B6E4F1a;
+  --good:#1C8F5A; --good-bg:#1c8f5a17;
+  --warn:#A9741A; --warn-bg:#a9741a17;
+  --bad:#B8433A; --bad-bg:#b8433a15;
+  --op:#1C8F5A; --op-bg:#1c8f5a12; --op-line:#1c8f5a44;
+  --at:#A9741A; --at-bg:#a9741a12; --at-line:#a9741a44;
+  --shadow:0 1px 2px #1a271f0d,0 4px 16px #1a271f0a;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0E1512; --surface:#151E19; --surface-2:#1B2620;
+    --ink:#E7ECE7; --muted:#94A099; --faint:#6D7A72;
+    --line:#243029;
+    --brand:#3CBB8B; --brand-soft:#3cbb8b1f;
+    --good:#3CBB8B; --good-bg:#3cbb8b1a;
+    --warn:#D6A64A; --warn-bg:#d6a64a1a;
+    --bad:#E0685C; --bad-bg:#e0685c1a;
+    --op:#3CBB8B; --op-bg:#3cbb8b12; --op-line:#3cbb8b3d;
+    --at:#D6A64A; --at-bg:#d6a64a10; --at-line:#d6a64a3d;
+    --shadow:0 1px 2px #0006,0 6px 20px #0004;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#F3F5F2; --surface:#FBFCFA; --surface-2:#EEF1EC;
+  --ink:#121A16; --muted:#5B665F; --faint:#8A948D; --line:#DDE3DC;
+  --brand:#0B6E4F; --good:#1C8F5A; --warn:#A9741A; --bad:#B8433A;
+  --op:#1C8F5A; --op-bg:#1c8f5a12; --op-line:#1c8f5a44;
+  --at:#A9741A; --at-bg:#a9741a12; --at-line:#a9741a44;
+  --shadow:0 1px 2px #1a271f0d,0 4px 16px #1a271f0a;
+}
+:root[data-theme="dark"]{
+  --paper:#0E1512; --surface:#151E19; --surface-2:#1B2620;
+  --ink:#E7ECE7; --muted:#94A099; --faint:#6D7A72; --line:#243029;
+  --brand:#3CBB8B; --good:#3CBB8B; --warn:#D6A64A; --bad:#E0685C;
+  --op:#3CBB8B; --op-bg:#3cbb8b12; --op-line:#3cbb8b3d;
+  --at:#D6A64A; --at-bg:#d6a64a10; --at-line:#d6a64a3d;
+  --shadow:0 1px 2px #0006,0 6px 20px #0004;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 64px}
+.tabnum{font-variant-numeric:tabular-nums}
+.ticker{font-family:var(--mono);font-weight:600;letter-spacing:.02em}
+
+/* header */
+header{padding:34px 0 20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--brand);
+  font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--brand);
+  box-shadow:0 0 0 3px var(--brand-soft)}
+h1{font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.1;
+  margin:14px 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+.sub b{color:var(--ink);font-weight:600}
+
+/* section */
+section{margin-top:30px}
+.eyebrow{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.eyebrow h2{font-family:var(--serif);font-weight:600;font-size:20px;margin:0}
+.eyebrow .hint{color:var(--faint);font-size:12.5px;margin-left:auto;text-align:right}
+
+/* termometro */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:15px 15px 13px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--good)}
+.tile-val{font-family:var(--serif);font-size:27px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums}
+.tile-label{color:var(--muted);font-size:12.5px;margin-top:7px}
+.tile-verdict{color:var(--good);font-size:11.5px;font-weight:600;margin-top:3px;
+  text-transform:uppercase;letter-spacing:.04em}
+
+/* stock cards */
+.stocks{display:flex;flex-direction:column;gap:10px}
+.stock{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:14px 14px;box-shadow:var(--shadow)}
+.stock.top3{border-color:var(--op-line)}
+.stock-rank{font-family:var(--serif);font-size:17px;color:var(--faint);
+  font-weight:600;text-align:center;padding-top:2px;font-variant-numeric:tabular-nums}
+.stock.top3 .stock-rank{color:var(--brand)}
+.stock-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.stock-head .ticker{font-size:16px;color:var(--ink)}
+.company{color:var(--muted);font-size:13px}
+.sector-chip{display:inline-block;margin-top:6px;font-size:11px;color:var(--brand);
+  background:var(--brand-soft);border-radius:20px;padding:2px 9px;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin-top:11px}
+.m{display:flex;flex-direction:column;gap:1px}
+.m-k{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.03em}
+.m-v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.t-good{color:var(--good)} .t-warn{color:var(--warn)} .t-bad{color:var(--bad)}
+.t-mid{color:var(--ink)} .t-muted{color:var(--muted)}
+.stock-score{display:flex;flex-direction:column;align-items:center;gap:5px;
+  min-width:52px;padding-top:2px}
+.score-num{font-family:var(--serif);font-size:23px;font-weight:600;color:var(--brand);
+  line-height:1;font-variant-numeric:tabular-nums}
+.score-bar{width:44px;height:4px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.score-bar span{display:block;height:100%;background:var(--brand);border-radius:3px}
+.score-cap{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+
+/* rankings */
+.rank-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:520px){.rank-grid{grid-template-columns:1fr 1fr}}
+.rank-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:14px 15px;box-shadow:var(--shadow)}
+.rank-card h3{font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:600;
+  text-transform:uppercase;letter-spacing:.03em}
+.rank-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rank-list li{display:grid;grid-template-columns:16px auto 1fr auto;gap:9px;align-items:baseline}
+.rank-list .rk{color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+.rank-list .ticker.sm{font-size:13px}
+.rank-list .rk-co{color:var(--muted);font-size:12.5px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.rank-list .rk-v{font-weight:600;font-size:13.5px;color:var(--brand);
+  font-variant-numeric:tabular-nums;text-align:right}
+
+/* alerts */
+.alert-cols{display:grid;grid-template-columns:1fr;gap:12px}
+.alert-side h3{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;
+  font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.alert-side.pos h3{color:var(--op)} .alert-side.att h3{color:var(--at)}
+.alert-side h3 .ic{width:15px;height:15px;flex:0 0 auto}
+.alert-grp{border-radius:12px;padding:11px 12px;margin-bottom:9px;border:1px solid transparent}
+.alert-grp.op{background:var(--op-bg);border-color:var(--op-line)}
+.alert-grp.at{background:var(--at-bg);border-color:var(--at-line)}
+.alert-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.alert-label{font-size:12.5px;font-weight:600;color:var(--ink)}
+.alert-count{margin-left:auto;font-size:11px;font-weight:700;color:#fff;
+  min-width:19px;height:19px;padding:0 6px;border-radius:20px;display:inline-flex;
+  align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.alert-grp.op .alert-count{background:var(--op)}
+.alert-grp.at .alert-count{background:var(--at)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:2px 6px;color:var(--ink)}
+
+/* sectors */
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:340px}
+thead th{text-align:right;font-size:10.5px;color:var(--faint);text-transform:uppercase;
+  letter-spacing:.04em;font-weight:600;padding:12px 10px 9px;white-space:nowrap;
+  border-bottom:1px solid var(--line)}
+thead th:first-child,tbody td:first-child{text-align:left}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums;text-align:right}
+tbody tr:last-child td{border-bottom:none}
+.s-name{font-weight:600;font-size:13px}
+.s-n{color:var(--muted)}
+tbody td.ticker.sm{color:var(--brand);font-size:12.5px}
+
+.footnote{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--faint);font-size:12px;line-height:1.6}
+.footnote b{color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span>Apurador de Carteira</div>
+    <h1>Sua carteira em Junho 2026</h1>
+    <div class="sub"><b>92 ações</b> analisadas · perfil <b>Balanceado</b> · fonte: sua planilha</div>
+  </header>
+
+  <section>
+    <div class="eyebrow"><h2>Termômetro do mercado</h2>
+      <span class="hint">visão geral<br>das 92 ações</span></div>
+    <div class="tiles"><div class="tile tone-good">
+      <div class="tile-val">8,7</div>
+      <div class="tile-label">P/L médio</div>
+      <div class="tile-verdict">Barato</div>
+    </div><div class="tile tone-good">
+      <div class="tile-val">7,0%</div>
+      <div class="tile-label">DY médio</div>
+      <div class="tile-verdict">Bom</div>
+    </div><div class="tile tone-good">
+      <div class="tile-val">80%</div>
+      <div class="tile-label">Abaixo do teto</div>
+      <div class="tile-verdict">Muitas oportunidades</div>
+    </div><div class="tile tone-good">
+      <div class="tile-val">12,3%</div>
+      <div class="tile-label">Crescimento médio</div>
+      <div class="tile-verdict">Alto</div>
+    </div></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Melhores da carteira</h2>
+      <span class="hint">ordenadas por<br>score composto</span></div>
+    <div class="stocks"><article class="stock top3">
+      <div class="stock-rank">1</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">STOC34</span>
+          <span class="company">Stone</span>
+        </div>
+        <div class="sector-chip">Serviços Financeiros</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 54,31</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,0</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">13,9%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">16,2%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">10%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">85</div>
+        <div class="score-bar"><span style="width:85%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock top3">
+      <div class="stock-rank">2</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">ALOS3</span>
+          <span class="company">Allos</span>
+        </div>
+        <div class="sector-chip">Shoppings</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 26,55</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-mid">8,0</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">13,2%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">19,5%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-mid">1,7</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">36%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">77</div>
+        <div class="score-bar"><span style="width:77%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock top3">
+      <div class="stock-rank">3</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">LEVE3</span>
+          <span class="company">Mahle Metal Leve</span>
+        </div>
+        <div class="sector-chip">Automóveis e Motocicletas</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 33,00</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">6,9</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,4%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">15,3%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,9</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">38%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">77</div>
+        <div class="score-bar"><span style="width:77%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">4</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">ABCB4</span>
+          <span class="company">Banco ABC Brasil</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 24,24</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,9</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,3%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">11,6%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">27%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">75</div>
+        <div class="score-bar"><span style="width:75%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">5</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">PAGS34</span>
+          <span class="company">Pagbank</span>
+        </div>
+        <div class="sector-chip">Serviços Financeiros</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 8,88</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">4,9</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,7%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">18,8%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">15%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">74</div>
+        <div class="score-bar"><span style="width:74%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">6</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">BAZA3</span>
+          <span class="company">Banco da Amazônia</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 59,95</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">4,5</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">8,9%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">7,8%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">33%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">74</div>
+        <div class="score-bar"><span style="width:74%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">7</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">BBDC3</span>
+          <span class="company">Banco Bradesco</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 15,16</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,7</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,6%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">21,8%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">8%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">74</div>
+        <div class="score-bar"><span style="width:74%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">8</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">SANB11</span>
+          <span class="company">Banco Santander</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 26,88</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,8</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">8,6%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">18,9%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">0%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">72</div>
+        <div class="score-bar"><span style="width:72%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">9</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">BMEB3</span>
+          <span class="company">Banco Mercantil</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 52,50</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,6</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-mid">4,8%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">29,4%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">34%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">72</div>
+        <div class="score-bar"><span style="width:72%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">10</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">BBDC4</span>
+          <span class="company">Banco Bradesco</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 17,47</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">6,6</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,2%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">18,0%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">8%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">71</div>
+        <div class="score-bar"><span style="width:71%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">11</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">CSUD3</span>
+          <span class="company">CSU</span>
+        </div>
+        <div class="sector-chip">Tecnologia</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 15,38</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,5</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,1%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">17,2%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,3</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">18%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">71</div>
+        <div class="score-bar"><span style="width:71%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">12</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">TIMS3</span>
+          <span class="company">Tim</span>
+        </div>
+        <div class="sector-chip">Telecomunicações</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 21,07</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-mid">9,5</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">10,5%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">24,0%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,8</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">19%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">71</div>
+        <div class="score-bar"><span style="width:71%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">13</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">BRSR6</span>
+          <span class="company">Banco Banrisul</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 13,71</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,1</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-mid">7,8%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">17,4%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">19%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">69</div>
+        <div class="score-bar"><span style="width:69%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">14</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">ITUB4</span>
+          <span class="company">Banco Itau</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 39,87</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-mid">8,6</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">8,2%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">8,1%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">25%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">69</div>
+        <div class="score-bar"><span style="width:69%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">15</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">PETR4</span>
+          <span class="company">Petrobras</span>
+        </div>
+        <div class="sector-chip">Oléo, gás e biocomb.</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 38,80</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,9</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-mid">7,6%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">13,8%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-mid">1,5</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">78%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">69</div>
+        <div class="score-bar"><span style="width:69%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">16</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">BRAP3</span>
+          <span class="company">Bradespar</span>
+        </div>
+        <div class="sector-chip">Holding</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 19,17</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">4,5</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,1%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">11,7%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">-0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">-18%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">68</div>
+        <div class="score-bar"><span style="width:68%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">17</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">ITSA4</span>
+          <span class="company">Itausa</span>
+        </div>
+        <div class="sector-chip">Holding</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 12,79</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">7,8</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,0%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">11,4%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">18%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">66</div>
+        <div class="score-bar"><span style="width:66%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">18</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">SANB3</span>
+          <span class="company">Banco Santander</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 12,80</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">5,8</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">8,6%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">18,9%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">0%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">66</div>
+        <div class="score-bar"><span style="width:66%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">19</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">BBSE3</span>
+          <span class="company">BB Seguridade</span>
+        </div>
+        <div class="sector-chip">Seguros</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 38,90</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-mid">9,4</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">9,0%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">2,8%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">19%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">66</div>
+        <div class="score-bar"><span style="width:66%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article><article class="stock ">
+      <div class="stock-rank">20</div>
+      <div class="stock-main">
+        <div class="stock-head">
+          <span class="ticker">SANB4</span>
+          <span class="company">Banco Santander</span>
+        </div>
+        <div class="sector-chip">Bancos</div>
+        <div class="metrics">
+          <div class="m"><span class="m-k">Cotação</span><span class="m-v">R$ 13,80</span></div>
+          <div class="m"><span class="m-k">P/L</span><span class="m-v t-good">6,2</span></div>
+          <div class="m"><span class="m-k">DY</span><span class="m-v t-good">8,8%</span></div>
+          <div class="m"><span class="m-k">Margem</span><span class="m-v t-good">20,5%</span></div>
+          <div class="m"><span class="m-k">Dív/EBITDA</span><span class="m-v t-good">0,0</span></div>
+          <div class="m"><span class="m-k">Cresc. 5a</span><span class="m-v">0%</span></div>
+        </div>
+      </div>
+      <div class="stock-score">
+        <div class="score-num">65</div>
+        <div class="score-bar"><span style="width:65%"></span></div>
+        <div class="score-cap">score</div>
+      </div>
+    </article></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Destaques por indicador</h2>
+      <span class="hint">top 6<br>de cada</span></div>
+    <div class="rank-grid"><div class="rank-card">
+      <h3>Menor P/L Projetado</h3>
+      <ol class="rank-list"><li><span class="rk">1</span><span class="ticker sm">KLBN3</span><span class="rk-co">Klabin</span><span class="rk-v">2,7</span></li><li><span class="rk">2</span><span class="ticker sm">KLBN11</span><span class="rk-co">Klabin</span><span class="rk-v">2,7</span></li><li><span class="rk">3</span><span class="ticker sm">KLBN4</span><span class="rk-co">Klabin</span><span class="rk-v">2,8</span></li><li><span class="rk">4</span><span class="ticker sm">BAZA3</span><span class="rk-co">Banco da Amazônia</span><span class="rk-v">4,5</span></li><li><span class="rk">5</span><span class="ticker sm">BRAP3</span><span class="rk-co">Bradespar</span><span class="rk-v">4,5</span></li><li><span class="rk">6</span><span class="ticker sm">PAGS34</span><span class="rk-co">Pagbank</span><span class="rk-v">4,9</span></li></ol>
+    </div><div class="rank-card">
+      <h3>Maior Dividend Yield</h3>
+      <ol class="rank-list"><li><span class="rk">1</span><span class="ticker sm">STOC34</span><span class="rk-co">Stone</span><span class="rk-v">13,9%</span></li><li><span class="rk">2</span><span class="ticker sm">ALOS3</span><span class="rk-co">Allos</span><span class="rk-v">13,2%</span></li><li><span class="rk">3</span><span class="ticker sm">TIMS3</span><span class="rk-co">Tim</span><span class="rk-v">10,5%</span></li><li><span class="rk">4</span><span class="ticker sm">PAGS34</span><span class="rk-co">Pagbank</span><span class="rk-v">9,7%</span></li><li><span class="rk">5</span><span class="ticker sm">BBDC3</span><span class="rk-co">Banco Bradesco</span><span class="rk-v">9,6%</span></li><li><span class="rk">6</span><span class="ticker sm">LEVE3</span><span class="rk-co">Mahle Metal Leve</span><span class="rk-v">9,4%</span></li></ol>
+    </div><div class="rank-card">
+      <h3>Maior CAGR de Lucros 5 anos</h3>
+      <ol class="rank-list"><li><span class="rk">1</span><span class="ticker sm">VULC3</span><span class="rk-co">Vulcabras</span><span class="rk-v">105,8%</span></li><li><span class="rk">2</span><span class="ticker sm">PETR4</span><span class="rk-co">Petrobras</span><span class="rk-v">77,7%</span></li><li><span class="rk">3</span><span class="ticker sm">POMO4</span><span class="rk-co">Marcopolo</span><span class="rk-v">68,6%</span></li><li><span class="rk">4</span><span class="ticker sm">POMO3</span><span class="rk-co">Marcopolo</span><span class="rk-v">68,6%</span></li><li><span class="rk">5</span><span class="ticker sm">SBSP3</span><span class="rk-co">Sabesp</span><span class="rk-v">54,1%</span></li><li><span class="rk">6</span><span class="ticker sm">LEVE3</span><span class="rk-co">Mahle Metal Leve</span><span class="rk-v">37,9%</span></li></ol>
+    </div><div class="rank-card">
+      <h3>Maior Margem de Segurança</h3>
+      <ol class="rank-list"><li><span class="rk">1</span><span class="ticker sm">BMEB3</span><span class="rk-co">Banco Mercantil</span><span class="rk-v">29,4%</span></li><li><span class="rk">2</span><span class="ticker sm">SLCE3</span><span class="rk-co">SLC Agrícola</span><span class="rk-v">24,4%</span></li><li><span class="rk">3</span><span class="ticker sm">TIMS3</span><span class="rk-co">Tim</span><span class="rk-v">24,0%</span></li><li><span class="rk">4</span><span class="ticker sm">BBDC3</span><span class="rk-co">Banco Bradesco</span><span class="rk-v">21,8%</span></li><li><span class="rk">5</span><span class="ticker sm">RANI3</span><span class="rk-co">Irani</span><span class="rk-v">21,0%</span></li><li><span class="rk">6</span><span class="ticker sm">SANB4</span><span class="rk-co">Banco Santander</span><span class="rk-v">20,5%</span></li></ol>
+    </div></div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Alertas</h2>
+      <span class="hint">o que merece<br>seu olhar</span></div>
+    <div class="alert-cols">
+      <div class="alert-side pos">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg> Oportunidades</h3>
+        <div class="alert-grp op">
+      <div class="alert-hd"><span class="alert-label">Negociando bem abaixo do P/L histórico</span><span class="alert-count">30</span></div>
+      <div class="chips"><span class="ticker chip">STOC34</span><span class="ticker chip">ALOS3</span><span class="ticker chip">LEVE3</span><span class="ticker chip">PAGS34</span><span class="ticker chip">BBDC3</span><span class="ticker chip">SANB11</span><span class="ticker chip">BBDC4</span><span class="ticker chip">CSUD3</span><span class="ticker chip">TIMS3</span><span class="ticker chip">BRAP3</span><span class="ticker chip">SANB3</span><span class="ticker chip">SANB4</span><span class="ticker chip">IRBR3</span><span class="ticker chip">POMO3</span><span class="ticker chip">BPAC11</span><span class="ticker chip">SAUD3</span><span class="ticker chip">BRAP4</span><span class="ticker chip">CPFE3</span><span class="ticker chip">MDIA3</span><span class="ticker chip">POMO4</span><span class="ticker chip">KLBN11</span><span class="ticker chip">GRND3</span><span class="ticker chip">VALE3</span><span class="ticker chip">B3SA3</span><span class="ticker chip">LREN3</span><span class="ticker chip">SUZB3</span><span class="ticker chip">KLBN3</span><span class="ticker chip">KLBN4</span><span class="ticker chip">FLRY3</span><span class="ticker chip">MULT3</span></div>
+    </div><div class="alert-grp op">
+      <div class="alert-hd"><span class="alert-label">P/L muito baixo (< 5)</span><span class="alert-count">6</span></div>
+      <div class="chips"><span class="ticker chip">PAGS34</span><span class="ticker chip">BAZA3</span><span class="ticker chip">BRAP3</span><span class="ticker chip">KLBN11</span><span class="ticker chip">KLBN3</span><span class="ticker chip">KLBN4</span></div>
+    </div><div class="alert-grp op">
+      <div class="alert-hd"><span class="alert-label">DY excepcional (> 10%)</span><span class="alert-count">3</span></div>
+      <div class="chips"><span class="ticker chip">STOC34</span><span class="ticker chip">ALOS3</span><span class="ticker chip">TIMS3</span></div>
+    </div><div class="alert-grp op">
+      <div class="alert-hd"><span class="alert-label">Crescimento de lucros acelerado</span><span class="alert-count">20</span></div>
+      <div class="chips"><span class="ticker chip">ALOS3</span><span class="ticker chip">LEVE3</span><span class="ticker chip">ABCB4</span><span class="ticker chip">BAZA3</span><span class="ticker chip">BMEB3</span><span class="ticker chip">ITUB4</span><span class="ticker chip">PETR4</span><span class="ticker chip">POMO3</span><span class="ticker chip">ITUB3</span><span class="ticker chip">BPAC11</span><span class="ticker chip">BMEB4</span><span class="ticker chip">TGMA3</span><span class="ticker chip">PINE4</span><span class="ticker chip">POMO4</span><span class="ticker chip">VULC3</span><span class="ticker chip">LOGG3</span><span class="ticker chip">RANI3</span><span class="ticker chip">FESA4</span><span class="ticker chip">JHSF3</span><span class="ticker chip">SBSP3</span></div>
+    </div><div class="alert-grp op">
+      <div class="alert-hd"><span class="alert-label">Caixa líquido — sem dívida</span><span class="alert-count">13</span></div>
+      <div class="chips"><span class="ticker chip">BRAP3</span><span class="ticker chip">CGRA4</span><span class="ticker chip">BRAP4</span><span class="ticker chip">MDIA3</span><span class="ticker chip">GRND3</span><span class="ticker chip">B3SA3</span><span class="ticker chip">EMAE4</span><span class="ticker chip">LREN3</span><span class="ticker chip">FESA4</span><span class="ticker chip">SHUL4</span><span class="ticker chip">DEXP3</span><span class="ticker chip">ABEV3</span><span class="ticker chip">KEPL3</span></div>
+    </div>
+      </div>
+      <div class="alert-side att">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg> Pontos de atenção</h3>
+        <div class="alert-grp at">
+      <div class="alert-hd"><span class="alert-label">Dívida elevada (> 3x EBITDA)</span><span class="alert-count">12</span></div>
+      <div class="chips"><span class="ticker chip">KLBN11</span><span class="ticker chip">SUZB3</span><span class="ticker chip">CLSC4</span><span class="ticker chip">KLBN3</span><span class="ticker chip">KLBN4</span><span class="ticker chip">TAEE11</span><span class="ticker chip">ALUP11</span><span class="ticker chip">TAEE3</span><span class="ticker chip">TAEE4</span><span class="ticker chip">ENGI4</span><span class="ticker chip">ISAE4</span><span class="ticker chip">ROMI3</span></div>
+    </div><div class="alert-grp at">
+      <div class="alert-hd"><span class="alert-label">Acima do preço teto Bazin</span><span class="alert-count">18</span></div>
+      <div class="chips"><span class="ticker chip">CXSE3</span><span class="ticker chip">SHUL4</span><span class="ticker chip">CEBR6</span><span class="ticker chip">CEBR3</span><span class="ticker chip">JHSF3</span><span class="ticker chip">TAEE11</span><span class="ticker chip">ABEV3</span><span class="ticker chip">KEPL3</span><span class="ticker chip">TAEE3</span><span class="ticker chip">UNIP6</span><span class="ticker chip">EGIE3</span><span class="ticker chip">TAEE4</span><span class="ticker chip">GOAU3</span><span class="ticker chip">SAPR3</span><span class="ticker chip">CSMG3</span><span class="ticker chip">ENGI4</span><span class="ticker chip">ISAE4</span><span class="ticker chip">ROMI3</span></div>
+    </div><div class="alert-grp at">
+      <div class="alert-hd"><span class="alert-label">Lucros em queda (CAGR negativo)</span><span class="alert-count">19</span></div>
+      <div class="chips"><span class="ticker chip">BRAP3</span><span class="ticker chip">BRAP4</span><span class="ticker chip">MDIA3</span><span class="ticker chip">VALE3</span><span class="ticker chip">CEBR5</span><span class="ticker chip">DEXP3</span><span class="ticker chip">CEBR6</span><span class="ticker chip">CEBR3</span><span class="ticker chip">CMIN3</span><span class="ticker chip">TAEE11</span><span class="ticker chip">GGBR3</span><span class="ticker chip">ALUP11</span><span class="ticker chip">TAEE3</span><span class="ticker chip">TAEE4</span><span class="ticker chip">VBBR3</span><span class="ticker chip">GOAU3</span><span class="ticker chip">ISAE4</span><span class="ticker chip">CPLE3</span><span class="ticker chip">ROMI3</span></div>
+    </div><div class="alert-grp at">
+      <div class="alert-hd"><span class="alert-label">P/L acima da média histórica</span><span class="alert-count">7</span></div>
+      <div class="chips"><span class="ticker chip">JHSF3</span><span class="ticker chip">UNIP6</span><span class="ticker chip">VBBR3</span><span class="ticker chip">CSMG3</span><span class="ticker chip">AGRO3</span><span class="ticker chip">ISAE4</span><span class="ticker chip">CPLE3</span></div>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow"><h2>Setores</h2>
+      <span class="hint">médias e melhor<br>ação de cada</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Setor</th><th>Qtd</th><th>P/L</th><th>DY</th><th>Cresc.</th><th>Melhor</th></tr></thead>
+        <tbody><tr>
+      <td class="s-name">Bancos</td>
+      <td class="s-n">17</td>
+      <td class="num t-good">6,5</td>
+      <td class="num">7,4%</td>
+      <td class="num t-good">18%</td>
+      <td class="ticker sm">ABCB4</td>
+    </tr><tr>
+      <td class="s-name">Energia</td>
+      <td class="s-n">16</td>
+      <td class="num t-mid">10,7</td>
+      <td class="num">6,8%</td>
+      <td class="num t-bad">-1%</td>
+      <td class="ticker sm">CPFE3</td>
+    </tr><tr>
+      <td class="s-name">Seguros</td>
+      <td class="s-n">5</td>
+      <td class="num t-mid">9,1</td>
+      <td class="num">7,2%</td>
+      <td class="num t-mid">13%</td>
+      <td class="ticker sm">BBSE3</td>
+    </tr><tr>
+      <td class="s-name">Oléo, gás e biocomb.</td>
+      <td class="s-n">5</td>
+      <td class="num t-mid">9,2</td>
+      <td class="num">7,2%</td>
+      <td class="num t-good">17%</td>
+      <td class="ticker sm">PETR4</td>
+    </tr><tr>
+      <td class="s-name">Saneamento</td>
+      <td class="s-n">5</td>
+      <td class="num t-mid">9,5</td>
+      <td class="num">4,3%</td>
+      <td class="num t-good">23%</td>
+      <td class="ticker sm">SAPR11</td>
+    </tr><tr>
+      <td class="s-name">Papel e Celulose</td>
+      <td class="s-n">5</td>
+      <td class="num t-good">4,7</td>
+      <td class="num">5,3%</td>
+      <td class="num t-mid">12%</td>
+      <td class="ticker sm">KLBN11</td>
+    </tr><tr>
+      <td class="s-name">Industrial</td>
+      <td class="s-n">4</td>
+      <td class="num t-good">7,3</td>
+      <td class="num">6,9%</td>
+      <td class="num t-good">31%</td>
+      <td class="ticker sm">POMO3</td>
+    </tr><tr>
+      <td class="s-name">Serviços Financeiros</td>
+      <td class="s-n">4</td>
+      <td class="num t-good">7,7</td>
+      <td class="num">9,7%</td>
+      <td class="num t-mid">10%</td>
+      <td class="ticker sm">STOC34</td>
+    </tr><tr>
+      <td class="s-name">Holding</td>
+      <td class="s-n">3</td>
+      <td class="num t-good">5,9</td>
+      <td class="num">8,8%</td>
+      <td class="num t-bad">-6%</td>
+      <td class="ticker sm">BRAP3</td>
+    </tr><tr>
+      <td class="s-name">Agronegócio</td>
+      <td class="s-n">3</td>
+      <td class="num t-warn">13,6</td>
+      <td class="num">4,5%</td>
+      <td class="num t-mid">7%</td>
+      <td class="ticker sm">KEPL3</td>
+    </tr><tr>
+      <td class="s-name">Siderurgia e Metalurgia</td>
+      <td class="s-n">3</td>
+      <td class="num t-mid">10,2</td>
+      <td class="num">4,9%</td>
+      <td class="num t-mid">1%</td>
+      <td class="ticker sm">FESA4</td>
+    </tr><tr>
+      <td class="s-name">Telecomunicações</td>
+      <td class="s-n">3</td>
+      <td class="num t-mid">10,0</td>
+      <td class="num">7,5%</td>
+      <td class="num t-mid">13%</td>
+      <td class="ticker sm">TIMS3</td>
+    </tr><tr>
+      <td class="s-name">Shoppings</td>
+      <td class="s-n">2</td>
+      <td class="num t-mid">8,6</td>
+      <td class="num">9,3%</td>
+      <td class="num t-good">20%</td>
+      <td class="ticker sm">ALOS3</td>
+    </tr><tr>
+      <td class="s-name">Saúde</td>
+      <td class="s-n">2</td>
+      <td class="num t-mid">10,7</td>
+      <td class="num">7,2%</td>
+      <td class="num t-mid">14%</td>
+      <td class="ticker sm">SAUD3</td>
+    </tr><tr>
+      <td class="s-name">Varejo</td>
+      <td class="s-n">2</td>
+      <td class="num t-good">7,5</td>
+      <td class="num">7,0%</td>
+      <td class="num t-mid">5%</td>
+      <td class="ticker sm">CGRA4</td>
+    </tr><tr>
+      <td class="s-name">Calçados</td>
+      <td class="s-n">2</td>
+      <td class="num t-mid">8,0</td>
+      <td class="num">6,7%</td>
+      <td class="num t-good">58%</td>
+      <td class="ticker sm">GRND3</td>
+    </tr><tr>
+      <td class="s-name">Mineração</td>
+      <td class="s-n">2</td>
+      <td class="num t-mid">8,1</td>
+      <td class="num">7,9%</td>
+      <td class="num t-bad">-15%</td>
+      <td class="ticker sm">VALE3</td>
+    </tr><tr>
+      <td class="s-name">Alimentos</td>
+      <td class="s-n">1</td>
+      <td class="num t-mid">9,7</td>
+      <td class="num">8,2%</td>
+      <td class="num t-bad">-3%</td>
+      <td class="ticker sm">MDIA3</td>
+    </tr><tr>
+      <td class="s-name">Exploração de imóveis</td>
+      <td class="s-n">1</td>
+      <td class="num t-good">7,8</td>
+      <td class="num">6,5%</td>
+      <td class="num t-good">21%</td>
+      <td class="ticker sm">LOGG3</td>
+    </tr><tr>
+      <td class="s-name">Automóveis e Motocicletas</td>
+      <td class="s-n">1</td>
+      <td class="num t-good">6,9</td>
+      <td class="num">9,4%</td>
+      <td class="num t-good">38%</td>
+      <td class="ticker sm">LEVE3</td>
+    </tr><tr>
+      <td class="s-name">Bebidas</td>
+      <td class="s-n">1</td>
+      <td class="num t-warn">16,5</td>
+      <td class="num">5,5%</td>
+      <td class="num t-mid">6%</td>
+      <td class="ticker sm">ABEV3</td>
+    </tr><tr>
+      <td class="s-name">Bens Industriais</td>
+      <td class="s-n">1</td>
+      <td class="num t-mid">8,5</td>
+      <td class="num">5,9%</td>
+      <td class="num t-good">15%</td>
+      <td class="ticker sm">SHUL4</td>
+    </tr><tr>
+      <td class="s-name">Químicos</td>
+      <td class="s-n">1</td>
+      <td class="num t-warn">17,1</td>
+      <td class="num">5,6%</td>
+      <td class="num t-mid">5%</td>
+      <td class="ticker sm">UNIP6</td>
+    </tr><tr>
+      <td class="s-name">Logistica</td>
+      <td class="s-n">1</td>
+      <td class="num t-mid">9,9</td>
+      <td class="num">8,0%</td>
+      <td class="num t-good">27%</td>
+      <td class="ticker sm">TGMA3</td>
+    </tr><tr>
+      <td class="s-name">Imobiliário</td>
+      <td class="s-n">1</td>
+      <td class="num t-mid">11,7</td>
+      <td class="num">7,7%</td>
+      <td class="num t-good">24%</td>
+      <td class="ticker sm">JHSF3</td>
+    </tr><tr>
+      <td class="s-name">Tecnologia</td>
+      <td class="s-n">1</td>
+      <td class="num t-good">5,5</td>
+      <td class="num">9,1%</td>
+      <td class="num t-good">18%</td>
+      <td class="ticker sm">CSUD3</td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footnote">
+    <b>Como ler:</b> P/L mediano da carteira é 8,8 e DY mediano 7,0%.
+    Verde indica valores favoráveis, âmbar pede atenção, vermelho é risco.
+    Score combina P/L, DY, crescimento, dívida e margem de segurança em uma nota de 0 a 100.<br>
+    Gerado pelo Apurador de Carteira · dados da sua planilha de junho de 2026 · não é recomendação de investimento.
+  </div>
+</div>
